@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <title>chayu — building things from home</title>
+  <meta name="description" content="chayu 的个人主页 — 独立开发，在家造小玩意。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230d1117'/><text x='50%25' y='58%25' text-anchor='middle' font-family='ui-monospace,monospace' font-weight='700' font-size='18' fill='%2358a6ff'>c</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 鼠标光标装饰（GPU-friendly） -->
+  <div class="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"></div>
+
+  <!-- 顶部噪点 + 渐变背景 -->
+  <div class="bg" aria-hidden="true"></div>
+
+  <header class="hero">
+    <div class="hero__inner">
+      <p class="hero__eyebrow">~/chayu</p>
+      <h1 class="hero__title">
+        <span class="hero__title-main">Hi, I'm chayu.</span>
+        <span class="hero__title-sub" data-typing>building things from home</span>
+      </h1>
+      <p class="hero__lede">
+        独立开发者。在家造小玩意、写脚本、折腾一些没人需要但很好玩的东西。
+      </p>
+      <nav class="hero__links">
+        <a class="btn" href="https://github.com/chayu163" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          <span>GitHub</span>
+        </a>
+        <a class="btn btn--ghost" href="mailto:3317038611@qq.com">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M1.75 2h12.5c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 14.25 14H1.75A1.75 1.75 0 0 1 0 12.25v-8.5C0 2.784.784 2 1.75 2ZM1.5 12.251V4.16l6.09 4.057a.75.75 0 0 0 .82 0L14.5 4.16v8.09a.25.25 0 0 1-.25.25H1.75a.25.25 0 0 1-.25-.25Zm.25-9.5a.25.25 0 0 0-.25.25V3.5l6.43 4.287a.25.25 0 0 0 .29 0L14.5 3.5V3a.25.25 0 0 0-.25-.25Z"/></svg>
+          <span>Email</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="hero__art" aria-hidden="true">
+      <div class="cube">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="block">
+      <h2 class="block__title">// 正在做</h2>
+      <ul class="projects">
+        <li class="project">
+          <a class="project__link" href="https://github.com/chayu163/cs2-cfg" target="_blank" rel="noopener">
+            <h3 class="project__name">cs2-cfg</h3>
+            <p class="project__desc">让改 CS2 config 不用每次去翻 Steam 目录。</p>
+            <p class="project__meta">game tools · cfg</p>
+          </a>
+        </li>
+        <li class="project">
+          <a class="project__link" href="https://github.com/chayu163/kz_transfer" target="_blank" rel="noopener">
+            <h3 class="project__name">kz_transfer</h3>
+            <p class="project__desc">搬 KZ 服务器 map 不用再开 FileZilla。</p>
+            <p class="project__meta">game tools · map transfer</p>
+          </a>
+        </li>
+        <li class="project project--soon">
+          <div class="project__link" aria-disabled="true">
+            <h3 class="project__name">/drafts<span class="project__pill">soon</span></h3>
+            <p class="project__desc">一些 PowerShell 脚本正在被改写成 Go。</p>
+            <p class="project__meta">drafts · Go</p>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2 class="block__title">// 工具栈</h2>
+      <ul class="stack">
+        <li>TypeScript</li><li>Python</li><li>Go</li>
+        <li>PowerShell</li><li>Node.js</li><li>Docker</li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2 class="block__title">// 联系方式</h2>
+      <p class="contact">
+        邮件：<a href="mailto:3317038611@qq.com">3317038611@qq.com</a>
+        · GitHub：<a href="https://github.com/chayu163" target="_blank" rel="noopener">@chayu163</a>
+      </p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>
+      <span class="foot__dot"></span>
+      <span id="status">online</span>
+      · 本页由 GitHub Pages 托管
+      · source: <a href="https://github.com/chayu163/chayu163.github.io">chayu163/chayu163.github.io</a>
+    </p>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
