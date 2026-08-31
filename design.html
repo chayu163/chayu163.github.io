@@ -1,0 +1,950 @@
+<!doctype html>
+<!--
+  chayu163.github.io — design canvas
+  3 layout variations sharing one design system.
+
+  Design system (shared across all tabs):
+  ─ Type     : Inter Variable (sans), JetBrains Mono (code/labels)
+  ─ Color    : oklch neutral ramp + single hue accent (blue 60°)
+  ─ Mode     : dark + light, auto via prefers-color-scheme
+  ─ Rhythm   : 4/8/12/16/24/32/48/64 spacing scale
+  ─ Type     : 12 / 14 / 16 / 20 / 28 / 40 / 64 modular scale
+  ─ Motion   : 180ms ease-out, gated by prefers-reduced-motion
+  ─ A11y     : WCAG AA, 44px hit targets, focus rings, semantic HTML
+
+  Variations (tab-switched):
+  1. Linear     — single 720px column, README-like, fastest to scan
+  2. Editorial  — 38% sticky identity + 62% scroll, magazine feel
+  3. Bento      — 12-col grid, cards as a design system showcase
+
+  Background: solid neutral (no gradients). Borders > shadows.
+  No emoji. No decorative icons. Mono used for metadata only.
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>chayu · design variations</title>
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  <style>
+    /* ============================================================
+       Design tokens
+       ============================================================ */
+    :root {
+      /* Type */
+      --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+      /* Type scale */
+      --t-xs:   0.75rem;   /* 12 */
+      --t-sm:   0.875rem;  /* 14 */
+      --t-base: 1rem;      /* 16 */
+      --t-lg:   1.25rem;   /* 20 */
+      --t-xl:   1.75rem;   /* 28 */
+      --t-2xl:  2.5rem;    /* 40 */
+      --t-3xl:  4rem;      /* 64 */
+
+      /* Spacing */
+      --s-1:  4px;
+      --s-2:  8px;
+      --s-3:  12px;
+      --s-4:  16px;
+      --s-6:  24px;
+      --s-8:  32px;
+      --s-12: 48px;
+      --s-16: 64px;
+      --s-24: 96px;
+
+      /* Color — dark (default) — warm neutral + warm orange */
+      --bg:        oklch(16% 0.008 70);
+      --bg-soft:   oklch(20% 0.008 70);
+      --bg-line:   oklch(28% 0.010 70);
+      --fg:        oklch(96% 0.006 80);
+      --fg-soft:   oklch(74% 0.010 80);
+      --fg-dim:    oklch(58% 0.012 75);
+      --accent:    oklch(78% 0.14 50);
+      --accent-fg: oklch(18% 0.010 70);
+
+      /* Motion */
+      --ease: cubic-bezier(.2,.7,.2,1);
+      --dur:  180ms;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg:        oklch(99% 0.005 85);
+        --bg-soft:   oklch(100% 0 0);
+        --bg-line:   oklch(90% 0.010 80);
+        --fg:        oklch(22% 0.010 60);
+        --fg-soft:   oklch(44% 0.012 60);
+        --fg-dim:    oklch(60% 0.012 65);
+        --accent:    oklch(58% 0.16 45);
+        --accent-fg: oklch(99% 0 0);
+      }
+    }
+
+    /* ============================================================
+       Reset
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    a { color: inherit; text-decoration: none; }
+    img, svg { display: block; max-width: 100%; }
+    button { font: inherit; cursor: pointer; }
+    html {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      color: var(--fg);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    body {
+      min-height: 100dvh;
+      line-height: 1.6;
+      font-feature-settings: 'cv11', 'ss01';
+    }
+
+    /* ============================================================
+       Canvas chrome (tab switcher)
+       ============================================================ */
+    .chrome {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: color-mix(in oklch, var(--bg) 92%, transparent);
+      backdrop-filter: saturate(150%) blur(12px);
+      -webkit-backdrop-filter: saturate(150%) blur(12px);
+      border-bottom: 1px solid var(--bg-line);
+    }
+    .chrome__inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--s-3) var(--s-6);
+      display: flex;
+      align-items: center;
+      gap: var(--s-6);
+      flex-wrap: wrap;
+    }
+    .chrome__brand {
+      font-family: var(--font-mono);
+      font-size: var(--t-sm);
+      color: var(--fg-soft);
+      letter-spacing: -.01em;
+    }
+    .chrome__brand b { color: var(--fg); font-weight: 600; }
+    .tabs {
+      display: flex;
+      gap: var(--s-1);
+      padding: 3px;
+      border: 1px solid var(--bg-line);
+      border-radius: 999px;
+      background: var(--bg-soft);
+    }
+    .tab {
+      padding: 6px 14px;
+      border: 0;
+      background: transparent;
+      color: var(--fg-soft);
+      font-size: var(--t-sm);
+      font-weight: 500;
+      border-radius: 999px;
+      transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+    }
+    .tab[aria-selected="true"] {
+      background: var(--fg);
+      color: var(--bg);
+    }
+    .tab:not([aria-selected="true"]):hover { color: var(--fg); }
+    .chrome__meta {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: var(--t-xs);
+      color: var(--fg-dim);
+      letter-spacing: .04em;
+    }
+    .chrome__meta kbd {
+      font: inherit;
+      padding: 1px 6px;
+      border: 1px solid var(--bg-line);
+      border-radius: 4px;
+      color: var(--fg-soft);
+    }
+
+    /* ============================================================
+       Variant shells — only one visible at a time
+       ============================================================ */
+    .variant { display: none; }
+    .variant.is-active { display: block; }
+
+    /* ============================================================
+       Shared component primitives
+       ============================================================ */
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: var(--t-xs);
+      color: var(--fg-dim);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin: 0 0 var(--s-3);
+    }
+    .label {
+      font-family: var(--font-mono);
+      font-size: var(--t-xs);
+      color: var(--fg-dim);
+      letter-spacing: .04em;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s-2);
+      min-height: 44px;
+      padding: 0 var(--s-4);
+      border: 1px solid var(--bg-line);
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--fg);
+      font-size: var(--t-sm);
+      font-weight: 500;
+      transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn--primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: transparent;
+    }
+    .btn--primary:hover { filter: brightness(1.05); }
+    .btn--ghost { background: transparent; }
+
+    .link-quiet {
+      color: var(--fg-soft);
+      transition: color var(--dur) var(--ease);
+    }
+    .link-quiet:hover { color: var(--accent); }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border: 1px solid var(--bg-line);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: var(--t-xs);
+      color: var(--fg-soft);
+      background: var(--bg-soft);
+    }
+
+    .rule {
+      height: 1px;
+      background: var(--bg-line);
+      border: 0;
+      margin: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+
+    /* ============================================================
+       VARIANT 1 — Linear
+       Single 720px column. Content-first. README-like.
+       ============================================================ */
+    .v1 {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: var(--s-16) var(--s-6) var(--s-24);
+    }
+    .v1__hero { margin-bottom: var(--s-16); }
+    .v1__name {
+      font-size: clamp(2.5rem, 5vw, var(--t-3xl));
+      line-height: 1.05;
+      letter-spacing: -.03em;
+      font-weight: 700;
+      margin: 0 0 var(--s-4);
+      text-wrap: balance;
+    }
+    .v1__lede {
+      font-size: var(--t-lg);
+      color: var(--fg-soft);
+      margin: 0 0 var(--s-6);
+      max-width: 32em;
+      text-wrap: pretty;
+    }
+    .v1__actions {
+      display: flex;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .v1__section { margin-top: var(--s-16); }
+    .v1__section h2 {
+      font-size: var(--t-xl);
+      font-weight: 600;
+      letter-spacing: -.01em;
+      margin: 0 0 var(--s-6);
+    }
+    .v1__list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 1px;
+      background: var(--bg-line);
+      border: 1px solid var(--bg-line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .v1__list li {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: var(--s-4);
+      align-items: center;
+      padding: var(--s-4) var(--s-6);
+      background: var(--bg-soft);
+      transition: background var(--dur) var(--ease);
+    }
+    .v1__list li:hover { background: var(--bg); }
+    .v1__list .title { font-weight: 500; }
+    .v1__list .desc {
+      grid-column: 1 / -1;
+      margin: 0;
+      color: var(--fg-soft);
+      font-size: var(--t-sm);
+    }
+    .v1__list .arrow {
+      color: var(--fg-dim);
+      transition: transform var(--dur) var(--ease), color var(--dur) var(--ease);
+    }
+    .v1__list a:hover .arrow { transform: translateX(3px); color: var(--accent); }
+
+    .v1__stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-2);
+    }
+
+    .v1__contact {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-6);
+      align-items: center;
+    }
+    .v1__contact a {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s-2);
+    }
+    .v1__contact .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: oklch(70% 0.16 145);
+    }
+
+    .v1__foot {
+      margin-top: var(--s-16);
+      padding-top: var(--s-6);
+      border-top: 1px solid var(--bg-line);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-4) var(--s-6);
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: var(--t-xs);
+      color: var(--fg-dim);
+    }
+
+    /* ============================================================
+       VARIANT 2 — Editorial
+       38% sticky identity + 62% scroll. Magazine feel.
+       ============================================================ */
+    .v2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 var(--s-6) var(--s-24);
+    }
+    @media (min-width: 900px) {
+      .v2 {
+        grid-template-columns: 38fr 62fr;
+        gap: var(--s-16);
+        padding: var(--s-16) var(--s-6) var(--s-24);
+        min-height: 100dvh;
+      }
+    }
+    .v2__sticky {
+      padding: var(--s-12) 0 var(--s-8);
+    }
+    @media (min-width: 900px) {
+      .v2__sticky {
+        position: sticky;
+        top: var(--s-12);
+        align-self: start;
+        height: max-content;
+        padding: 0;
+      }
+    }
+    .v2__name {
+      font-size: clamp(2.5rem, 4.5vw, 3.5rem);
+      line-height: 1;
+      letter-spacing: -.035em;
+      font-weight: 700;
+      margin: 0 0 var(--s-3);
+      text-wrap: balance;
+    }
+    .v2__role {
+      font-family: var(--font-mono);
+      font-size: var(--t-sm);
+      color: var(--fg-soft);
+      margin: 0 0 var(--s-8);
+    }
+    .v2__lede {
+      font-size: var(--t-lg);
+      color: var(--fg-soft);
+      margin: 0 0 var(--s-8);
+      max-width: 28em;
+      text-wrap: pretty;
+    }
+    .v2__actions {
+      display: flex;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+      margin-bottom: var(--s-8);
+    }
+    .v2__contact-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: var(--s-2);
+    }
+    .v2__contact-list a {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      padding: var(--s-2) 0;
+      color: var(--fg-soft);
+      font-size: var(--t-sm);
+      transition: color var(--dur) var(--ease);
+    }
+    .v2__contact-list a:hover { color: var(--accent); }
+    .v2__contact-list .key {
+      font-family: var(--font-mono);
+      font-size: var(--t-xs);
+      color: var(--fg-dim);
+      min-width: 4.5em;
+    }
+
+    .v2__scroll { padding: var(--s-12) 0; }
+    @media (min-width: 900px) {
+      .v2__scroll { padding: var(--s-12) 0 0; border-left: 1px solid var(--bg-line); padding-left: var(--s-12); }
+    }
+    .v2__section { margin-bottom: var(--s-16); }
+    .v2__section:last-child { margin-bottom: 0; }
+    .v2__section h2 {
+      font-size: var(--t-xs);
+      font-family: var(--font-mono);
+      font-weight: 500;
+      color: var(--fg-dim);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      margin: 0 0 var(--s-6);
+    }
+    .v2__entry {
+      padding: var(--s-6) 0;
+      border-top: 1px solid var(--bg-line);
+    }
+    .v2__entry:last-child { border-bottom: 1px solid var(--bg-line); }
+    .v2__entry-head {
+      display: flex;
+      align-items: baseline;
+      gap: var(--s-3);
+      flex-wrap: wrap;
+      margin-bottom: var(--s-2);
+    }
+    .v2__entry-title {
+      font-size: var(--t-lg);
+      font-weight: 600;
+      letter-spacing: -.01em;
+      margin: 0;
+    }
+    .v2__entry-meta {
+      font-family: var(--font-mono);
+      font-size: var(--t-xs);
+      color: var(--fg-dim);
+    }
+    .v2__entry-desc {
+      color: var(--fg-soft);
+      margin: 0;
+      max-width: 36em;
+    }
+
+    .v2__stack-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--s-6);
+    }
+    @media (min-width: 600px) {
+      .v2__stack-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .v2__stack-group h3 {
+      font-size: var(--t-xs);
+      font-family: var(--font-mono);
+      color: var(--fg-dim);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      margin: 0 0 var(--s-3);
+      font-weight: 500;
+    }
+    .v2__stack-group ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-1);
+    }
+    .v2__stack-group li {
+      font-size: var(--t-sm);
+      color: var(--fg);
+    }
+
+    /* ============================================================
+       VARIANT 3 — Bento
+       12-col grid, cards as the rhythm device.
+       ============================================================ */
+    .v3 {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--s-12) var(--s-6) var(--s-24);
+    }
+    .v3__grid {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      grid-auto-rows: minmax(64px, auto);
+      gap: var(--s-3);
+    }
+    @media (min-width: 700px) {
+      .v3__grid {
+        grid-template-columns: repeat(6, 1fr);
+        grid-auto-rows: minmax(72px, auto);
+        gap: var(--s-4);
+      }
+    }
+    @media (min-width: 1024px) {
+      .v3__grid {
+        grid-template-columns: repeat(12, 1fr);
+      }
+    }
+    .bento {
+      padding: var(--s-6);
+      border: 1px solid var(--bg-line);
+      border-radius: 12px;
+      background: var(--bg-soft);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+      min-height: 160px;
+      transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+    }
+    .bento:hover { border-color: var(--accent); }
+    .bento__label {
+      font-family: var(--font-mono);
+      font-size: var(--t-xs);
+      color: var(--fg-dim);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .bento__title {
+      font-size: var(--t-xl);
+      font-weight: 600;
+      letter-spacing: -.015em;
+      margin: 0;
+      text-wrap: balance;
+    }
+    .bento__body {
+      color: var(--fg-soft);
+      margin: 0;
+      font-size: var(--t-sm);
+      text-wrap: pretty;
+    }
+    .bento__meta {
+      margin-top: auto;
+      font-family: var(--font-mono);
+      font-size: var(--t-xs);
+      color: var(--fg-dim);
+    }
+    .bento__link {
+      margin-top: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s-2);
+      color: var(--accent);
+      font-size: var(--t-sm);
+      font-weight: 500;
+    }
+
+    .bento--hero    { grid-column: span 1; grid-row: span 6; }
+    .bento--project { grid-column: span 1; grid-row: span 5; }
+    .bento--stack   { grid-column: span 1; grid-row: span 6; }
+    .bento--about   { grid-column: span 1; grid-row: span 4; }
+    .bento--contact { grid-column: span 1; grid-row: span 4; }
+
+    @media (min-width: 700px) {
+      .bento--hero    { grid-column: span 6; grid-row: span 6; }
+      .bento--project { grid-column: span 3; grid-row: span 5; }
+      .bento--stack   { grid-column: span 3; grid-row: span 6; }
+      .bento--about   { grid-column: span 3; grid-row: span 4; }
+      .bento--contact { grid-column: span 3; grid-row: span 4; }
+    }
+    @media (min-width: 1024px) {
+      .bento--hero    { grid-column: span 7; grid-row: span 7; }
+      .bento--project { grid-column: span 5; grid-row: span 3; }
+      .bento--stack   { grid-column: span 5; grid-row: span 4; }
+      .bento--about   { grid-column: span 7; grid-row: span 4; }
+      .bento--contact { grid-column: span 12; grid-row: span 3; }
+    }
+
+    .bento--hero .bento__title {
+      font-size: clamp(2rem, 3.5vw, 2.75rem);
+      letter-spacing: -.03em;
+    }
+    .bento--hero .bento__lede {
+      font-size: var(--t-lg);
+      color: var(--fg-soft);
+      max-width: 28em;
+      margin: 0;
+    }
+    .bento--hero .bento__actions {
+      display: flex;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+      margin-top: auto;
+    }
+    .bento--stack .bento__groups {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-4);
+      margin-top: auto;
+    }
+    .bento--stack .bento__group h3 {
+      font-size: var(--t-xs);
+      font-family: var(--font-mono);
+      color: var(--fg-dim);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      margin: 0 0 var(--s-2);
+      font-weight: 500;
+    }
+    .bento--stack .bento__chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-2);
+    }
+    .bento--contact .bento__contact-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-2) var(--s-6);
+      align-items: center;
+    }
+    .bento--contact a {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s-2);
+      color: var(--fg);
+      font-size: var(--t-sm);
+    }
+    .bento--contact a:hover { color: var(--accent); }
+    .bento--contact .bento__dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: oklch(70% 0.16 145);
+      display: inline-block;
+    }
+
+    /* ============================================================
+       Reduce padding on small screens for all variants
+       ============================================================ */
+    @media (max-width: 700px) {
+      .v1, .v2, .v3 { padding-left: var(--s-4); padding-right: var(--s-4); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="chrome" role="tablist" aria-label="Design variations">
+    <div class="chrome__inner">
+      <div class="chrome__brand"><b>chayu</b> · design variations</div>
+      <div class="tabs" role="presentation">
+        <button class="tab" role="tab" aria-selected="true"  data-target="v1">1 · Linear</button>
+        <button class="tab" role="tab" aria-selected="false" data-target="v2">2 · Editorial</button>
+        <button class="tab" role="tab" aria-selected="false" data-target="v3">3 · Bento</button>
+      </div>
+      <div class="chrome__meta">
+        <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> switch · system: Inter + JetBrains Mono · oklch
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       VARIANT 1 — Linear
+       ============================================================ -->
+  <main class="variant is-active" id="v1" role="tabpanel">
+    <header class="v1__hero">
+      <p class="eyebrow">~/ chayu</p>
+      <h1 class="v1__name">Hi, I'm chayu.</h1>
+      <p class="v1__lede">独立开发者。喜欢用 TypeScript、Go 和 Java 写点工具,偶尔折腾 CS2 的配置和地图。</p>
+      <div class="v1__actions">
+        <a class="btn btn--primary" href="https://github.com/chayu163" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn--ghost" href="mailto:13781369670@163.com">Email</a>
+      </div>
+    </header>
+
+    <section class="v1__section">
+      <h2>正在做</h2>
+      <ul class="v1__list">
+        <li>
+          <a href="https://github.com/chayu163/cs2-cfg" target="_blank" rel="noopener" style="display:contents">
+            <span class="title">cs2-cfg</span>
+            <span class="label">game tools · cfg</span>
+            <p class="desc">一套开箱即用的 cs2 多模式配置。</p>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/chayu163/kz_transfer" target="_blank" rel="noopener" style="display:contents">
+            <span class="title">kz_transfer</span>
+            <span class="label">game tools · map</span>
+            <p class="desc">一个 cs2 kz 地图。</p>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="v1__section">
+      <h2>工具栈</h2>
+      <div class="v1__stack">
+        <span class="tag">TypeScript</span>
+        <span class="tag">Go</span>
+        <span class="tag">Python</span>
+        <span class="tag">Java</span>
+        <span class="tag">Spring Boot</span>
+        <span class="tag">React</span>
+        <span class="tag">Vue</span>
+        <span class="tag">Next.js</span>
+        <span class="tag">Node.js</span>
+        <span class="tag">Docker</span>
+        <span class="tag">MySQL</span>
+        <span class="tag">Redis</span>
+        <span class="tag">Linux</span>
+        <span class="tag">Nginx</span>
+      </div>
+    </section>
+
+    <section class="v1__section">
+      <h2>联系方式</h2>
+      <div class="v1__contact">
+        <a href="mailto:13781369670@163.com" class="link-quiet">13781369670@163.com</a>
+        <a href="https://github.com/chayu163" target="_blank" rel="noopener" class="link-quiet">@chayu163</a>
+        <span class="label"><span class="dot" aria-hidden="true"></span> online</span>
+      </div>
+    </section>
+
+    <footer class="v1__foot">
+      <span>本页由 GitHub Pages 托管</span>
+      <span>·</span>
+      <a href="https://github.com/chayu163/chayu163.github.io" class="link-quiet">source</a>
+    </footer>
+  </main>
+
+  <!-- ============================================================
+       VARIANT 2 — Editorial
+       ============================================================ -->
+  <main class="variant" id="v2" role="tabpanel">
+    <aside class="v2__sticky">
+      <p class="eyebrow">~/ chayu</p>
+      <h1 class="v2__name">chayu</h1>
+      <p class="v2__role">独立开发者 · building things from home</p>
+      <p class="v2__lede">写工具、做 CS2 配置,偶尔维护一张 KZ 地图。</p>
+      <div class="v2__actions">
+        <a class="btn btn--primary" href="https://github.com/chayu163" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn--ghost" href="mailto:13781369670@163.com">Email</a>
+      </div>
+      <ul class="v2__contact-list" aria-label="contact">
+        <li><a href="mailto:13781369670@163.com"><span class="key">email</span><span>13781369670@163.com</span></a></li>
+        <li><a href="https://github.com/chayu163" target="_blank" rel="noopener"><span class="key">github</span><span>@chayu163</span></a></li>
+        <li><a href="https://github.com/chayu163/chayu163.github.io" target="_blank" rel="noopener"><span class="key">source</span><span>chayu163.github.io</span></a></li>
+      </ul>
+    </aside>
+
+    <div class="v2__scroll">
+      <section class="v2__section">
+        <h2>// Projects</h2>
+        <article class="v2__entry">
+          <div class="v2__entry-head">
+            <h3 class="v2__entry-title">cs2-cfg</h3>
+            <span class="v2__entry-meta">game tools · cfg</span>
+          </div>
+          <p class="v2__entry-desc">一套开箱即用的 cs2 多模式配置。</p>
+        </article>
+        <article class="v2__entry">
+          <div class="v2__entry-head">
+            <h3 class="v2__entry-title">kz_transfer</h3>
+            <span class="v2__entry-meta">game tools · map</span>
+          </div>
+          <p class="v2__entry-desc">一个 cs2 kz 地图。</p>
+        </article>
+      </section>
+
+      <section class="v2__section">
+        <h2>// Stack</h2>
+        <div class="v2__stack-grid">
+          <div class="v2__stack-group">
+            <h3>Language</h3>
+            <ul>
+              <li>TypeScript</li>
+              <li>Go</li>
+              <li>Python</li>
+              <li>Java</li>
+            </ul>
+          </div>
+          <div class="v2__stack-group">
+            <h3>Framework</h3>
+            <ul>
+              <li>Spring Boot</li>
+              <li>React</li>
+              <li>Vue</li>
+              <li>Next.js</li>
+              <li>Node.js</li>
+            </ul>
+          </div>
+          <div class="v2__stack-group">
+            <h3>Infra</h3>
+            <ul>
+              <li>Docker</li>
+              <li>MySQL</li>
+              <li>Redis</li>
+              <li>Linux</li>
+              <li>Nginx</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ============================================================
+       VARIANT 3 — Bento
+       ============================================================ -->
+  <main class="variant" id="v3" role="tabpanel">
+    <div class="v3__grid">
+      <article class="bento bento--hero">
+        <p class="bento__label">~/ chayu</p>
+        <h1 class="bento__title">Hi, I'm chayu.</h1>
+        <p class="bento__lede">独立开发者。喜欢用 TS、Go、Java 写点工具,偶尔折腾 CS2。</p>
+        <div class="bento__actions">
+          <a class="btn btn--primary" href="https://github.com/chayu163" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn btn--ghost" href="mailto:13781369670@163.com">Email</a>
+        </div>
+      </article>
+
+      <article class="bento bento--project">
+        <p class="bento__label">Project · 01</p>
+        <h2 class="bento__title">cs2-cfg</h2>
+        <p class="bento__body">一套开箱即用的 cs2 多模式配置。</p>
+        <a class="bento__link" href="https://github.com/chayu163/cs2-cfg" target="_blank" rel="noopener">
+          View repo <span aria-hidden="true">→</span>
+        </a>
+        <span class="bento__meta">game tools · cfg</span>
+      </article>
+
+      <article class="bento bento--project">
+        <p class="bento__label">Project · 02</p>
+        <h2 class="bento__title">kz_transfer</h2>
+        <p class="bento__body">一个 cs2 kz 地图。</p>
+        <a class="bento__link" href="https://github.com/chayu163/kz_transfer" target="_blank" rel="noopener">
+          View repo <span aria-hidden="true">→</span>
+        </a>
+        <span class="bento__meta">game tools · map</span>
+      </article>
+
+      <article class="bento bento--stack">
+        <p class="bento__label">Stack</p>
+        <h2 class="bento__title">用着顺手的东西。</h2>
+        <div class="bento__groups">
+          <div class="bento__group">
+            <h3>Language</h3>
+            <div class="bento__chips">
+              <span class="tag">TypeScript</span>
+              <span class="tag">Go</span>
+              <span class="tag">Python</span>
+              <span class="tag">Java</span>
+            </div>
+          </div>
+          <div class="bento__group">
+            <h3>Framework</h3>
+            <div class="bento__chips">
+              <span class="tag">Spring Boot</span>
+              <span class="tag">React</span>
+              <span class="tag">Vue</span>
+              <span class="tag">Next.js</span>
+              <span class="tag">Node.js</span>
+            </div>
+          </div>
+          <div class="bento__group">
+            <h3>Infra</h3>
+            <div class="bento__chips">
+              <span class="tag">Docker</span>
+              <span class="tag">MySQL</span>
+              <span class="tag">Redis</span>
+              <span class="tag">Linux</span>
+              <span class="tag">Nginx</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="bento bento--about">
+        <p class="bento__label">About</p>
+        <h2 class="bento__title">写点工具,做点小东西。</h2>
+        <p class="bento__body">TypeScript、Go、Java 写得最多。Spring Boot 写了几年,React / Vue 都用,Next.js 最近偏爱。喜欢把东西做完整——配置、文档、发布脚本都自己来。</p>
+      </article>
+
+      <article class="bento bento--contact">
+        <p class="bento__label">Contact</p>
+        <h2 class="bento__title">有想法可以聊聊。</h2>
+        <div class="bento__contact-list">
+          <a href="mailto:13781369670@163.com">
+            <span class="bento__dot" aria-hidden="true"></span> 13781369670@163.com
+          </a>
+          <a href="https://github.com/chayu163" target="_blank" rel="noopener">@chayu163 →</a>
+          <a href="https://github.com/chayu163/chayu163.github.io" target="_blank" rel="noopener" class="link-quiet">source</a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    // Tab switching — click + keyboard 1/2/3
+    const tabs = document.querySelectorAll('.tab');
+    const variants = document.querySelectorAll('.variant');
+    const show = (id) => {
+      tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.target === id));
+      variants.forEach(v => v.classList.toggle('is-active', v.id === id));
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+    tabs.forEach(t => t.addEventListener('click', () => show(t.dataset.target)));
+    addEventListener('keydown', (e) => {
+      if (e.target.matches('input, textarea')) return;
+      const map = { '1': 'v1', '2': 'v2', '3': 'v3' };
+      if (map[e.key]) show(map[e.key]);
+    });
+  </script>
+</body>
+</html>
