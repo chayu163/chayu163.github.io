@@ -1,24 +1,11 @@
 <!doctype html>
-<!--
-  chayu163.github.io — Bento layout.
-  12-col grid, cards as the rhythm device.
-
-  Design system:
-  - Inter Variable (sans), JetBrains Mono (code/labels)
-  - oklch warm neutral + warm orange accent
-  - dark + light, auto via prefers-color-scheme
-  - 4/8/12/16/24/32/48/64 spacing scale
-  - Micro motion: rise-on-load (8px/320ms stagger), hover lift, link underline
-  - All motion gated by prefers-reduced-motion
-  - WCAG AA, 44px hit targets, focus rings, semantic HTML
--->
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
-  <title>chayu — building things from home</title>
-  <meta name="description" content="chayu 的个人主页 — 独立开发,在 CS2 配置和工具上折腾。">
+  <title>chayu — 独立开发者</title>
+  <meta name="description" content="独立开发者 chayu 的 CS2 项目：多模式配置 cs2-cfg 和 KZ 地图 kz_transfer。">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231a1611'/><text x='50%25' y='58%25' text-anchor='middle' font-family='ui-monospace,monospace' font-weight='700' font-size='18' fill='%23f59e0b'>c</text></svg>">
   <link rel="preconnect" href="https://rsms.me/">
   <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
@@ -26,94 +13,23 @@
 </head>
 <body>
   <main class="page">
-    <div class="grid">
-
-      <article class="bento bento--hero rise rise--1">
-        <p class="eyebrow">~/ chayu</p>
-        <h1 class="bento__title">Hi, I'm chayu.</h1>
-        <p class="bento__lede">独立开发者。喜欢用 TypeScript、Go 和 Java 写点工具,偶尔折腾 CS2 的配置和地图。</p>
-        <div class="bento__actions">
-          <a class="btn btn--primary" href="https://github.com/chayu163" target="_blank" rel="noopener">GitHub</a>
-          <a class="btn btn--ghost" href="mailto:13781369670@163.com">Email</a>
-        </div>
-      </article>
-
-      <article class="bento bento--project rise rise--2">
-        <p class="bento__label">Project · 01</p>
-        <h2 class="bento__title">cs2-cfg</h2>
-        <p class="bento__body">一套开箱即用的 cs2 多模式配置。</p>
-        <a class="bento__link" href="https://github.com/chayu163/cs2-cfg" target="_blank" rel="noopener">
-          View repo <span aria-hidden="true">→</span>
-        </a>
-        <span class="bento__meta">game tools · cfg</span>
-      </article>
-
-      <article class="bento bento--project rise rise--3">
-        <p class="bento__label">Project · 02</p>
-        <h2 class="bento__title">kz_transfer</h2>
-        <p class="bento__body">一个 cs2 kz 地图。</p>
-        <a class="bento__link" href="https://github.com/chayu163/kz_transfer" target="_blank" rel="noopener">
-          View repo <span aria-hidden="true">→</span>
-        </a>
-        <span class="bento__meta">game tools · map</span>
-      </article>
-
-      <article class="bento bento--stack rise rise--4">
-        <p class="bento__label">Stack</p>
-        <h2 class="bento__title">用着顺手的东西。</h2>
-        <div class="bento__groups">
-          <div class="bento__group">
-            <h3>Language</h3>
-            <div class="bento__chips">
-              <span class="tag">TypeScript</span>
-              <span class="tag">Go</span>
-              <span class="tag">Python</span>
-              <span class="tag">Java</span>
-            </div>
-          </div>
-          <div class="bento__group">
-            <h3>Framework</h3>
-            <div class="bento__chips">
-              <span class="tag">Spring Boot</span>
-              <span class="tag">React</span>
-              <span class="tag">Vue</span>
-              <span class="tag">Next.js</span>
-              <span class="tag">Node.js</span>
-            </div>
-          </div>
-          <div class="bento__group">
-            <h3>Infra</h3>
-            <div class="bento__chips">
-              <span class="tag">Docker</span>
-              <span class="tag">MySQL</span>
-              <span class="tag">Redis</span>
-              <span class="tag">Linux</span>
-              <span class="tag">Nginx</span>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <article class="bento bento--about rise rise--5">
-        <p class="bento__label">About</p>
-        <h2 class="bento__title">写点工具,做点小东西。</h2>
-        <p class="bento__body">TypeScript、Go、Java 写得最多。Spring Boot 用了几年,React / Vue 都用,Next.js 最近偏爱。喜欢把东西做完整——配置、文档、发布脚本都自己来。</p>
-      </article>
-
-      <article class="bento bento--contact rise rise--6">
-        <p class="bento__label">Contact</p>
-        <h2 class="bento__title">有想法可以聊聊。</h2>
-        <div class="bento__contact-list">
-          <a href="mailto:13781369670@163.com" class="link">
-            <span class="bento__dot" aria-hidden="true"></span> 13781369670@163.com
-          </a>
-          <a href="https://github.com/chayu163" target="_blank" rel="noopener" class="link">@chayu163 →</a>
-          <a href="https://github.com/chayu163/chayu163.github.io" target="_blank" rel="noopener" class="link">source</a>
-          <span class="status"><span class="status__dot" aria-hidden="true"></span> online</span>
-        </div>
-      </article>
-
-    </div>
+    <header>
+      <h1>chayu</h1>
+      <p class="identity">独立开发者</p>
+    </header>
+    <section aria-labelledby="projects">
+      <h2 id="projects">项目</h2>
+      <div class="grid">
+        <article>
+          <h3><a href="https://github.com/chayu163/cs2-cfg">cs2-cfg <span aria-hidden="true">↗</span></a></h3>
+          <p>开箱即用的 CS2 多模式配置。</p>
+        </article>
+        <article>
+          <h3><a href="https://github.com/chayu163/kz_transfer">kz_transfer <span aria-hidden="true">↗</span></a></h3>
+          <p>一张 CS2 KZ 地图。</p>
+        </article>
+      </div>
+    </section>
   </main>
 </body>
 </html>
